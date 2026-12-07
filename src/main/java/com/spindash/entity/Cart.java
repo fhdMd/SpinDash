@@ -2,20 +2,23 @@ package com.spindash.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="cart")
+@Table(name = "cart")
 public class Cart {
 	@Id
-	@Column(name="cartid")
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "cartid")
 	int cartid;
-	
-	@Column(name="gameid")
+
+	@Column(name = "gameid")
 	int gameid;
-	
-	@Column(name="userid")
+
+	@Column(name = "userid")
 	int userid;
 
 	public int getCartid() {
@@ -33,7 +36,7 @@ public class Cart {
 	public void setGameid(int gameid) {
 		this.gameid = gameid;
 	}
-	
+
 	public int getUserid() {
 		return userid;
 	}
@@ -47,7 +50,7 @@ public class Cart {
 		return "Cart [cartid=" + cartid + ", gameid=" + gameid + ", userid=" + userid + "]";
 	}
 
-	public Cart(int cartid, int gameid, int quantity, int userid) {
+	public Cart(int cartid, int gameid, int userid) {
 		super();
 		this.cartid = cartid;
 		this.gameid = gameid;
@@ -63,6 +66,4 @@ public class Cart {
 	public Cart() {
 		super();
 	}
-	
-	
 }

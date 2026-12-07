@@ -1,0 +1,6 @@
+target/
+.git/
+.mvn/wrapper/maven-wrapper.jar
+.env
+*.log
+src/main/resources/application-local.properties

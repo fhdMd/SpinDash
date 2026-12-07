@@ -4,49 +4,55 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.SessionAttributes;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.spindash.entity.Game;
 import com.spindash.services.GameServices;
 
+import jakarta.servlet.http.HttpSession;
+
 @Controller
-@SessionAttributes({"game", "gameList", "platGameList","platform"})
 public class GameController {
 	@Autowired
 	GameServices gs;
-	
-	@RequestMapping(value={"/home"},method = RequestMethod.GET)
-	public String getAll(Model model) {
-			model.addAttribute("gameList", gs.getAll());
+
+	@GetMapping("/home")
+	public String getAll(HttpSession session) {
+		session.setAttribute("gameList", gs.getAll());
 		return "home";
 	}
-	
-	@RequestMapping(value={"/game/{id}"},method = RequestMethod.GET)
-	public String get(@PathVariable("id")  int id,Model model) {
-		model.addAttribute("game", gs.get(id));
-		return "entry"; 
+
+	@GetMapping("/game/{id}")
+	public String get(@PathVariable("id") int id, HttpSession session) {
+		Game game = gs.get(id);
+		if (game == null) {
+			return "redirect:/home";
+		}
+		session.setAttribute("game", game);
+		return "entry";
 	}
-	
-	@RequestMapping(value={"/platform/{platform}"},method = RequestMethod.GET)
-	public String filter(@PathVariable("platform")  String platform,Model model) {
-		model.addAttribute("platGameList", gs.getByPlat(platform));
-		model.addAttribute("platform", platform);
+
+	@GetMapping("/platform/{platform}")
+	public String filter(@PathVariable("platform") String platform, HttpSession session, Model model) {
+		session.setAttribute("platGameList", gs.getByPlat(platform));
+		session.setAttribute("platform", platform);
+		model.addAttribute("activePlatform", platform);
 		return "platform";
-//		return (List<Game>)gs.getByPlat(platform);
 	}
-	
+
 	@PutMapping("/admin/game")
+	@ResponseBody
 	public int add(@RequestBody Game g) {
 		return gs.addGame(g);
 	}
-	
+
 	@DeleteMapping("/admin/{id}")
-	public int delete(int id) {
-		return gs.remove((gs.get(id)));
+	@ResponseBody
+	public int delete(@PathVariable("id") int id) {
+		return gs.remove(gs.get(id));
 	}
 }

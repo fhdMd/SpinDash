@@ -3,48 +3,81 @@ package com.spindash.controller;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.servlet.http.HttpSession;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.SessionAttributes;
+import org.springframework.web.bind.annotation.PostMapping;
 
 import com.spindash.entity.Cart;
+import com.spindash.entity.PurchaseOrder;
 import com.spindash.entity.User;
 import com.spindash.services.CartServices;
 
-@Controller 
-@SessionAttributes({"cartMap","user","cartList"})
+import jakarta.servlet.http.HttpSession;
+
+@Controller
 public class CartController {
-	
+
 	@Autowired
 	CartServices cs;
-	
-	@RequestMapping(value={"/cadd/{id}"},method = RequestMethod.GET)
-	public String add(@PathVariable int id,Model model) {
-		cs.add(new Cart(id, ((User)model.getAttribute("user")).getUserId()));
-		Map<Integer,Boolean> cartMap=(Map<Integer,Boolean>)model.getAttribute("cartMap");
+
+	@GetMapping("/cadd/{id}")
+	public String add(@PathVariable int id, HttpSession session) {
+		User user = SessionHelper.getLoggedInUser(session);
+		if (user == null) {
+			return "redirect:/login.jsp";
+		}
+		cs.add(new Cart(id, user.getUserId()));
+		Map<Integer, Boolean> cartMap = SessionHelper.getOrInitStatusMap(session, "cartMap");
 		cartMap.put(id, true);
-		model.addAttribute("cartMap", cartMap);
-		return "redirect:/game/"+id;
+		return "redirect:/game/" + id;
 	}
-	
-	@RequestMapping(value={"/cremove/{id}"},method = RequestMethod.GET)
-	public String remove(@PathVariable int id,Model model) {
-		cs.remove(cs.findByGameid(id));
-		Map<Integer,Boolean> cartMap=(Map<Integer,Boolean>)model.getAttribute("cartMap");
+
+	@GetMapping("/cremove/{id}")
+	public String remove(@PathVariable int id, HttpSession session) {
+		User user = SessionHelper.getLoggedInUser(session);
+		if (user == null) {
+			return "redirect:/login.jsp";
+		}
+		cs.removeByGameAndUser(id, user.getUserId());
+		Map<Integer, Boolean> cartMap = SessionHelper.getOrInitStatusMap(session, "cartMap");
 		cartMap.put(id, false);
-		model.addAttribute("cartMap", cartMap);
-		return "redirect:/game/"+id;
+		return "redirect:/game/" + id;
 	}
-	
-	@RequestMapping(value="/cart",method = RequestMethod.GET)
-	public String getAll(Model model){
-		model.addAttribute("cartList",cs.getAll(((User)model.getAttribute("user")).getUserId()));
+
+	@GetMapping("/cart")
+	public String getAll(HttpSession session) {
+		User user = SessionHelper.getLoggedInUser(session);
+		if (user == null) {
+			return "redirect:/login.jsp";
+		}
+		session.setAttribute("cartList", cs.getAll(user.getUserId()));
 		return "cart";
+	}
+
+	@PostMapping("/checkout")
+	public String checkout(HttpSession session) {
+		User user = SessionHelper.getLoggedInUser(session);
+		if (user == null) {
+			return "redirect:/login.jsp";
+		}
+		PurchaseOrder order = cs.checkout(user.getUserId());
+		if (order == null) {
+			return "redirect:/cart";
+		}
+		session.setAttribute("cartMap", new HashMap<Integer, Boolean>());
+		session.removeAttribute("cartList");
+		return "redirect:/orders?placed=true";
+	}
+
+	@GetMapping("/orders")
+	public String orders(HttpSession session) {
+		User user = SessionHelper.getLoggedInUser(session);
+		if (user == null) {
+			return "redirect:/login.jsp";
+		}
+		session.setAttribute("orderList", cs.getOrders(user.getUserId()));
+		return "orders";
 	}
 }

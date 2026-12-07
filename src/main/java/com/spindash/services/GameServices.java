@@ -14,27 +14,34 @@ public class GameServices {
 	GameRepo gr;
 
 	public List<Game> getAll() {
-		// TODO Auto-generated method stub
-		return (List<Game>) gr.findAll();
+		return gr.findAll();
 	}
-	
+
 	public Game get(int id) {
-		// TODO Auto-generated method stub
 		return gr.findById(id);
 	}
-	
+
 	public int addGame(Game g) {
+		if (g == null) {
+			return 0;
+		}
 		gr.save(g);
 		return 1;
 	}
 
 	public int remove(Game game) {
+		if (game == null) {
+			return 0;
+		}
 		gr.delete(game);
 		return 1;
 	}
 
 	public List<Game> getByPlat(String platform) {
-		// TODO Auto-generated method stub
-		return (List<Game>)gr.findByPlatform(platform);
+		return gr.findByPlatform(platform);
+	}
+
+	public List<String> getPlatforms() {
+		return gr.findDistinctPlatforms();
 	}
 }

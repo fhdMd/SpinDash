@@ -2,21 +2,24 @@ package com.spindash.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="wishlist")
+@Table(name = "wishlist")
 public class Wishlist {
 
 	@Id
-	@Column(name="wishid")
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "wishid")
 	int wishid;
-	
-	@Column(name="gameid")
+
+	@Column(name = "gameid")
 	int gameid;
-	
-	@Column(name="userid")
+
+	@Column(name = "userid")
 	int userid;
 
 	public int getWishid() {
@@ -45,11 +48,10 @@ public class Wishlist {
 
 	@Override
 	public String toString() {
-		return "Wishlist [wishid=" + wishid + ", gameid=" + gameid + ", userid=" + userid
-				+ "]";
+		return "Wishlist [wishid=" + wishid + ", gameid=" + gameid + ", userid=" + userid + "]";
 	}
 
-	public Wishlist(int wishid, int gameid, int userid, int quantity) {
+	public Wishlist(int wishid, int gameid, int userid) {
 		super();
 		this.wishid = wishid;
 		this.gameid = gameid;
@@ -65,8 +67,4 @@ public class Wishlist {
 		this.gameid = gameid;
 		this.userid = userid;
 	}
-	
-	
-	
-	
 }

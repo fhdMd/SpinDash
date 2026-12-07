@@ -1,92 +1,92 @@
 package com.spindash.controller;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.Locale;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.SessionAttributes;
 
-import com.spindash.entity.Game;
 import com.spindash.entity.User;
-import com.spindash.services.GameServices;
+import com.spindash.services.CartServices;
 import com.spindash.services.UserServices;
+import com.spindash.services.WishlistServices;
+
+import jakarta.servlet.http.HttpSession;
 
 @Controller
-@SessionAttributes({"user","wishlistMap","cartMap"})
-//@RequestMapping("/user")
 public class UserController {
-	
+
 	@Autowired
 	UserServices us;
-	
+
 	@Autowired
-	GameServices gs;
-	
-	public Map<Integer,Boolean> init(GameServices gs,Map<Integer,Boolean> map) {
-		List<Game> list=gs.getAll();
-		for(Game g:list) {
-			map.put(g.getGameId(), false);
-		}
-		return map;
+	CartServices cs;
+
+	@Autowired
+	WishlistServices ws;
+
+	@GetMapping("/")
+	public String root() {
+		return "index";
 	}
 
-	@RequestMapping(value="index",method = RequestMethod.GET)
-	public String checkItOut(Model model) {
-		model.addAttribute("user",null);
+	@GetMapping("/index")
+	public String checkItOut(HttpSession session) {
+		session.removeAttribute("user");
 		return "redirect:/home";
 	}
-	
-	@RequestMapping(value="/signup",method = RequestMethod.POST)
-	public String addUser(@RequestParam String username, @RequestParam String email,@RequestParam String password, 
-			@RequestParam String address,@RequestParam Long phonenumber, @RequestParam String cpassword, 
-			Model model) 
-	{
-		if(cpassword.equals(password)) {
-			User u=new User(username,email,password,address,phonenumber);
+
+	@PostMapping("/signup")
+	public String addUser(
+			@RequestParam String username,
+			@RequestParam String email,
+			@RequestParam String password,
+			@RequestParam String address,
+			@RequestParam(required = false) Long phonenumber,
+			@RequestParam String cpassword,
+			HttpSession session) {
+		String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+		if (!cpassword.equals(password) || username.isBlank() || normalizedEmail.isBlank() || password.isBlank()) {
+			return "redirect:/signup.jsp?error=invalid";
+		}
+		if (us.find(normalizedEmail) != null) {
+			return "redirect:/signup.jsp?error=exists";
+		}
+		User u = new User(username.trim(), normalizedEmail, password, address, phonenumber);
+		try {
 			us.add(u);
-		        model.addAttribute("user", u);  // Set the user object in session
-		        Map<Integer,Boolean> wishlistMap=init(gs,new HashMap<Integer,Boolean>());
-				  Map<Integer,Boolean> cartMap=init(gs,new HashMap<Integer,Boolean>());
-				  model.addAttribute("wishlistMap", wishlistMap);
-				  model.addAttribute("cartMap", cartMap);
-		        return "redirect:/home";
+		} catch (DataIntegrityViolationException ex) {
+			return "redirect:/signup.jsp?error=exists";
 		}
-		else {
-			model.addAttribute("user", null);  // Set the user object in session
-			return "redirect:/home";
-		}
+		session.setAttribute("user", u);
+		session.setAttribute("wishlistMap", ws.getStatusMap(u.getUserId()));
+		session.setAttribute("cartMap", cs.getStatusMap(u.getUserId()));
+		return "redirect:/home";
 	}
-	
-	@RequestMapping(value="/login",method = RequestMethod.POST)
-	public String find(@RequestParam String email, @RequestParam String password,Model model) {
-		User u=us.find(email);
-		if(u.getPassword().equals(password)) {
-			  model.addAttribute("user", u);
-//		        System.out.println(session);
-//		        System.out.println(session.getAttribute("user"));
-//		        System.out.println(u);
-			  Map<Integer,Boolean> wishlistMap=init(gs,new HashMap<Integer,Boolean>());
-			  Map<Integer,Boolean> cartMap=init(gs,new HashMap<Integer,Boolean>());
-			  model.addAttribute("wishlistMap", wishlistMap);
-			  model.addAttribute("cartMap", cartMap);
+
+	@PostMapping("/login")
+	public String find(
+			@RequestParam String email,
+			@RequestParam String password,
+			HttpSession session) {
+		String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+		User u = us.authenticate(normalizedEmail, password);
+		if (u != null) {
+			session.setAttribute("user", u);
+			session.setAttribute("wishlistMap", ws.getStatusMap(u.getUserId()));
+			session.setAttribute("cartMap", cs.getStatusMap(u.getUserId()));
 			return "redirect:/home";
 		}
-		else {
-			model.addAttribute("user", null);
-			return "redirect:/home";
-		}
+		session.removeAttribute("user");
+		return "redirect:/login.jsp?error=invalid";
 	}
-	
-	@RequestMapping(value="/logout",method = RequestMethod.GET)
-	public String logOut(Model model) {
-		model.addAttribute("user","");
+
+	@GetMapping("/logout")
+	public String logOut(HttpSession session) {
+		session.invalidate();
 		return "redirect:/home";
 	}
 }
