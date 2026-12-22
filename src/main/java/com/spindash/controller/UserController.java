@@ -14,6 +14,7 @@ import com.spindash.services.CartServices;
 import com.spindash.services.UserServices;
 import com.spindash.services.WishlistServices;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
@@ -47,6 +48,7 @@ public class UserController {
 			@RequestParam String address,
 			@RequestParam(required = false) Long phonenumber,
 			@RequestParam String cpassword,
+			HttpServletRequest request,
 			HttpSession session) {
 		String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
 		if (!cpassword.equals(password) || username.isBlank() || normalizedEmail.isBlank() || password.isBlank()) {
@@ -61,6 +63,7 @@ public class UserController {
 		} catch (DataIntegrityViolationException ex) {
 			return "redirect:/signup.jsp?error=exists";
 		}
+		request.changeSessionId(); // prevents session fixation
 		session.setAttribute("user", u);
 		session.setAttribute("wishlistMap", ws.getStatusMap(u.getUserId()));
 		session.setAttribute("cartMap", cs.getStatusMap(u.getUserId()));
@@ -71,10 +74,12 @@ public class UserController {
 	public String find(
 			@RequestParam String email,
 			@RequestParam String password,
+			HttpServletRequest request,
 			HttpSession session) {
 		String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
 		User u = us.authenticate(normalizedEmail, password);
 		if (u != null) {
+			request.changeSessionId(); // prevents session fixation
 			session.setAttribute("user", u);
 			session.setAttribute("wishlistMap", ws.getStatusMap(u.getUserId()));
 			session.setAttribute("cartMap", cs.getStatusMap(u.getUserId()));

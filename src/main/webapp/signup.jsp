@@ -27,7 +27,7 @@
 				<br /> <input type="email" placeholder="Enter Email" name="email" required /><br />
 				<br /> <input type="text" placeholder="Enter Address"
 					name="address" /><br /> <br /> <input type="tel"
-					placeholder="Enter Phone Number" name="phonenumber" /><br /> <br />
+					placeholder="Enter Phone Number" name="phonenumber" pattern="[0-9]{10,15}" title="Digits only, 10 to 15" /><br /> <br />
 				<input type="password" placeholder="Enter Password" name="password" required /><br />
 				<br /> <input type="password" placeholder="Confirm Password"
 					name="cpassword" required /><br /> <br /> <input type="submit"
