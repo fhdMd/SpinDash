@@ -11,31 +11,28 @@
 </head>
 <body>
 	<header>
-		<h1><a href="${pageContext.request.contextPath}/home">SPINDASH</a></h1>
+		<nav><a href="${pageContext.request.contextPath}/home" class="logo">SPINDASH</a></nav>
 	</header>
-	<div class="new-user">
-		<div class="content">
-			<h1>SIGN UP</h1>
+	<div class="auth-wrapper">
+		<div class="auth-card">
+			<h1>Sign up</h1>
+			<p class="auth-subtitle">Create your account.</p>
 			<% if ("exists".equals(request.getParameter("error"))) { %>
-			<p class="text-advice">An account with this email already exists.</p>
+			<p class="alert alert-error">An account with this email already exists.</p>
 			<% } else if ("invalid".equals(request.getParameter("error"))) { %>
-			<p class="text-advice">Please check your details and matching passwords.</p>
+			<p class="alert alert-error">Please check your details and matching passwords.</p>
 			<% } %>
 			<br />
-			<form action="${pageContext.request.contextPath}/signup" method="post" onsubmit="var b=this.querySelector('input[type=submit]');if(b){b.disabled=true;}">
-				<input type="text" placeholder="Enter Name" name="username" required /><br />
-				<br /> <input type="email" placeholder="Enter Email" name="email" required /><br />
-				<br /> <input type="text" placeholder="Enter Address"
-					name="address" /><br /> <br /> <input type="tel"
-					placeholder="Enter Phone Number" name="phonenumber" pattern="[0-9]{10,15}" title="Digits only, 10 to 15" /><br /> <br />
-				<input type="password" placeholder="Enter Password" name="password" required /><br />
-				<br /> <input type="password" placeholder="Confirm Password"
-					name="cpassword" required /><br /> <br /> <input type="submit"
-					value="REGISTER" />
+			<form class="auth-form" action="${pageContext.request.contextPath}/signup" method="post" onsubmit="var b=this.querySelector('input[type=submit]');if(b){b.disabled=true;}">
+				<input type="text" placeholder="Enter Name" name="username" required />
+				<input type="email" placeholder="Enter Email" name="email" required />
+				<input type="text" placeholder="Enter Address" name="address" />
+				<input type="tel" placeholder="Enter Phone Number" name="phonenumber" pattern="[0-9]{10,15}" title="Digits only, 10 to 15" />
+				<input type="password" placeholder="Enter Password" name="password" required />
+				<input type="password" placeholder="Confirm Password" name="cpassword" required />
+				<input type="submit" value="REGISTER" />
 			</form>
-			<br />
-			<p class="text-advice">Already have an account?</p>
-			<a href="${pageContext.request.contextPath}/login.jsp">Log in here</a> <br /> <br /> <br />
+			<p class="auth-footer">Already have an account? <a href="${pageContext.request.contextPath}/login.jsp">Log in here</a></p>
 		</div>
 	</div>
 	<%@ include file="/WEB-INF/views/footer.jsp" %>

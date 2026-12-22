@@ -11,28 +11,22 @@
 </head>
 <body>
 	<header>
-		<h1><a href="${pageContext.request.contextPath}/home">SPINDASH</a></h1>
+		<nav><a href="${pageContext.request.contextPath}/home" class="logo">SPINDASH</a></nav>
 	</header>
-	<div class="new-user">
-		<div class="content">
-			<h1>LOGIN</h1>
+	<div class="auth-wrapper">
+		<div class="auth-card">
+			<h1>Log in</h1>
+			<p class="auth-subtitle">Welcome back.</p>
 			<% if (request.getParameter("error") != null) { %>
-			<p class="text-advice">Invalid email or password.</p>
+			<p class="alert alert-error">Invalid email or password.</p>
 			<% } %>
 			<br />
-			<form action="${pageContext.request.contextPath}/login" method="post" onsubmit="var b=this.querySelector('input[type=submit]');if(b){b.disabled=true;}">
-				<input type="text" placeholder="Enter Email" name="email" required /><br />
-				<br /> <input type="password" placeholder="Enter Password" name="password" required />
-				<br />
-				<br />
+			<form class="auth-form" action="${pageContext.request.contextPath}/login" method="post" onsubmit="var b=this.querySelector('input[type=submit]');if(b){b.disabled=true;}">
+				<input type="text" placeholder="Enter Email" name="email" required />
+				<input type="password" placeholder="Enter Password" name="password" required />
 				<input type="submit" value="LOG IN" />
-				<br />
-				<p class="text-advice">Don't have an account?</p>
-				<a href="${pageContext.request.contextPath}/signup.jsp">Register here</a>
 			</form>
-			<br />
-			<br />
-			<br />
+			<p class="auth-footer">Don't have an account? <a href="${pageContext.request.contextPath}/signup.jsp">Register here</a></p>
 		</div>
 	</div>
 	<%@ include file="/WEB-INF/views/footer.jsp" %>

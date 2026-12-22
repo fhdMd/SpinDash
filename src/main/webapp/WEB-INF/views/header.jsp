@@ -30,15 +30,17 @@ if (platforms == null) {
     <header>
       <nav>
         <a href="${pageContext.request.contextPath}/home" class="logo">SPINDASH</a>
-
-        	<%if(session.getAttribute("user") == null || session.getAttribute("user").equals("")){ %>
-            <a href="${pageContext.request.contextPath}/signup.jsp">SIGN UP</a> <a href="${pageContext.request.contextPath}/login.jsp">LOG IN</a>
-        		<%
-        	}
-        	else{
-        	%>
-          	<a href="${pageContext.request.contextPath}/wishlist">WISHLIST</a><a href="${pageContext.request.contextPath}/cart">CART</a> <a href="${pageContext.request.contextPath}/logout">LOG OUT</a>
-            <%} %>
+        <div class="nav-links">
+        <% if (session.getAttribute("user") == null) { %>
+          <a href="${pageContext.request.contextPath}/login.jsp">LOG IN</a>
+          <a href="${pageContext.request.contextPath}/signup.jsp" class="nav-cta">SIGN UP</a>
+        <% } else { %>
+          <a href="${pageContext.request.contextPath}/wishlist">WISHLIST</a>
+          <a href="${pageContext.request.contextPath}/cart">CART</a>
+          <a href="${pageContext.request.contextPath}/orders">ORDERS</a>
+          <a href="${pageContext.request.contextPath}/logout">LOG OUT</a>
+        <% } %>
+        </div>
       </nav>
     </header>
 

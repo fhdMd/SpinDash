@@ -12,33 +12,28 @@
         orders = Collections.emptyList();
     }
     %>
-    <div class="content new-user">
-      <h1>ORDERS</h1>
+    <div class="content">
+      <div class="page-header"><h1 class="page-title">Your orders</h1></div>
       <% if ("true".equals(request.getParameter("placed"))) { %>
-      <p class="text-advice">Order placed successfully! Thank you for shopping with SpinDash.</p>
+      <div class="alert alert-success">Order placed successfully! Thank you for shopping with SpinDash.</div>
       <% } %>
-      <br />
       <% if (orders.isEmpty()) { %>
-      <p class="text-advice">You have no orders yet.</p>
+      <div class="empty-state"><h2>No orders yet</h2><p>Your orders will show up here.</p><a class="btn-primary" href="${pageContext.request.contextPath}/home">Browse games</a></div>
       <% } else { %>
-      <table>
-        <tr class="footer-heading">
-          <td>Order #</td>
-          <td>Items</td>
-          <td>Count</td>
-          <td>Total (INR)</td>
-          <td>Date</td>
-        </tr>
+      <div class="orders-card"><table class="orders-table">
+        <thead><tr><th>Order #</th><th>Items</th><th>Count</th><th>Total</th><th>Date</th></tr></thead>
+        <tbody>
         <% for (PurchaseOrder o : orders) { %>
         <tr>
           <td><%=o.getOrderid()%></td>
           <td><%=HtmlUtils.htmlEscape(o.getItemsSummary() == null ? "" : o.getItemsSummary())%></td>
           <td><%=o.getItemCount()%></td>
-          <td><%=o.getTotal()%></td>
-          <td><%=HtmlUtils.htmlEscape(String.valueOf(o.getCreatedAt()))%></td>
+          <td class="order-total">&#8377;<%=String.format("%,.0f", o.getTotal())%></td>
+          <td class="order-date"><%=String.valueOf(o.getCreatedAt()).substring(0, 10)%></td>
         </tr>
         <% } %>
-      </table>
+        </tbody>
+      </table></div>
       <% } %>
     </div>
 <%@ include file="footer.jsp" %>

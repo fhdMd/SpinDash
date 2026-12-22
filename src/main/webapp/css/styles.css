@@ -370,7 +370,7 @@ header a.logo::before {
 .product img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
   transition: transform 0.25s ease;
 }
@@ -472,7 +472,7 @@ a.platform[href*="PC"] {
   width: 100%;
   height: auto;
   max-height: 420px;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 

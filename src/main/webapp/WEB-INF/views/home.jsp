@@ -15,6 +15,7 @@
     }
     %>
     <div class="content">
+      <div class="page-header"><h1 class="page-title">All games</h1></div>
       <div class="img-grid">
         <% for (Game g : list) {
             String safeTitle = HtmlUtils.htmlEscape(g.getTitle() == null ? "" : g.getTitle());
@@ -24,16 +25,14 @@
         %>
         	<div class="img-cell">
             <div class="product">
-              <a href="${pageContext.request.contextPath}/game/<%=g.getGameId()%>">
-                <img src="${pageContext.request.contextPath}/game-img/<%=encodedImg%>" alt="<%=safeTitle%>" />
-                <p class="game-name">
-                  <%=safeTitle%>
-                </p>
-                <p class="price"><%=(float)g.getPrice()%></p>
+              <a class="product-link" href="${pageContext.request.contextPath}/game/<%=g.getGameId()%>">
+                <div class="product-thumb"><img src="${pageContext.request.contextPath}/game-img/<%=encodedImg%>" alt="<%=safeTitle%>" /></div>
+                <p class="game-name"><%=safeTitle%></p>
+                <p class="price">&#8377;<%=String.format("%,.0f", g.getPrice())%></p>
               </a>
-              <a href="${pageContext.request.contextPath}/platform/<%=encodedPlatform%>" class="platform">
-              <%=safePlatform%>
-              </a>
+              <div class="product-footer">
+                <a href="${pageContext.request.contextPath}/platform/<%=encodedPlatform%>" class="platform"><%=safePlatform%></a>
+              </div>
             </div>
         </div>
         <% } %>

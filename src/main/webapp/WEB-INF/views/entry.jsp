@@ -28,68 +28,31 @@ Map<Integer, Boolean> cartMap = (Map<Integer, Boolean>) session.getAttribute("ca
 		</div>
 		<div class="game-deet">
 			<p class="game-name"><%=safeTitle%></p>
-			<p class="price"><%=game.getPrice()%>
-				INR
-			</p>
+			<p class="price">&#8377;<%=String.format("%,.0f", game.getPrice())%></p>
 			<p>
 				<a
 					href="${pageContext.request.contextPath}/platform/<%=encodedPlatform%>"
 					class="platform"><%=safePlatform%></a>
 			</p>
-		</div>
-
-		<div class="icons">
-			<%
-			if (session.getAttribute("user") == null || session.getAttribute("user").equals(""))
-			{
-			%>
-			<a href="${pageContext.request.contextPath}/login.jsp"><img
-				src="${pageContext.request.contextPath}/images/heart-e.png" alt="Add to wishlist" /></a>
-
-			<a href="${pageContext.request.contextPath}/login.jsp"><img
-				src="${pageContext.request.contextPath}/images/cart.png" alt="Add to cart" /></a>
-
-			<%
-			}
-			else
-			{
+		<div class="game-actions">
+			<% if (session.getAttribute("user") == null) { %>
+				<a class="action-btn primary" href="${pageContext.request.contextPath}/login.jsp"><img src="${pageContext.request.contextPath}/images/cart.png" alt="" />Add to cart</a>
+				<a class="action-btn" href="${pageContext.request.contextPath}/login.jsp"><img src="${pageContext.request.contextPath}/images/heart-e.png" alt="" />Add to wishlist</a>
+			<% } else {
 				boolean inWishlist = wishlistMap != null && Boolean.TRUE.equals(wishlistMap.get(game.getGameId()));
 				boolean inCart = cartMap != null && Boolean.TRUE.equals(cartMap.get(game.getGameId()));
-				if (inWishlist)
-				{
-			%>
-					<a
-				href="${pageContext.request.contextPath}/wremove/<%=game.getGameId()%>"><img
-				src="${pageContext.request.contextPath}/images/heart-f.png" alt="Remove from wishlist" /></a>
-					<%
-				}
-				else
-				{
-					%>
-					<a
-				href="${pageContext.request.contextPath}/wadd/<%=game.getGameId()%>"><img
-				src="${pageContext.request.contextPath}/images/heart-e.png" alt="Add to wishlist" /></a>
-				<%
-				}
-				if (inCart)
-				{
-				%>
-				<a
-				href="${pageContext.request.contextPath}/cremove/<%=game.getGameId()%>"><img
-				src="${pageContext.request.contextPath}/images/cart.png" alt="Remove from cart" /></a>
-				<%
-				}
-				else
-				{
-				%>
-							<a
-				href="${pageContext.request.contextPath}/cadd/<%=game.getGameId()%>"><img
-				src="${pageContext.request.contextPath}/images/cart.png" alt="Add to cart" /></a>
-
-				<%
-			}
-			}
-			%>
+				if (inCart) { %>
+				<a class="action-btn active" href="${pageContext.request.contextPath}/cremove/<%=game.getGameId()%>"><img src="${pageContext.request.contextPath}/images/cart.png" alt="" />Remove from cart</a>
+				<% } else { %>
+				<a class="action-btn primary" href="${pageContext.request.contextPath}/cadd/<%=game.getGameId()%>"><img src="${pageContext.request.contextPath}/images/cart.png" alt="" />Add to cart</a>
+				<% }
+				if (inWishlist) { %>
+				<a class="action-btn active" href="${pageContext.request.contextPath}/wremove/<%=game.getGameId()%>"><img src="${pageContext.request.contextPath}/images/heart-f.png" alt="" />Remove from wishlist</a>
+				<% } else { %>
+				<a class="action-btn" href="${pageContext.request.contextPath}/wadd/<%=game.getGameId()%>"><img src="${pageContext.request.contextPath}/images/heart-e.png" alt="" />Add to wishlist</a>
+				<% }
+			} %>
+			</div>
 		</div>
 	</div>
 	<% } %>
